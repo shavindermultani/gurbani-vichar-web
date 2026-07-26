@@ -15,15 +15,28 @@ const MODES = [
 const bs = { mode: "ang", ang: 1, view: "list", bani: null, query: "", results: null, searched: false };
 let root = null;
 let goToChat = () => {};
+let onModeChange = null;
+let mqBound = false;
+const DESKTOP_MQ = "(min-width: 900px)";
 
 export function goToAng(n) {
   bs.mode = "ang"; bs.ang = Math.min(1430, Math.max(1, n)); bs.view = "list";
   render();
 }
 
+// Called from the desktop sidebar sub-tabs.
+export function setMode(mode) { bs.mode = mode; bs.view = "list"; render(); }
+export function currentMode() { return bs.mode; }
+
 export function renderBrowse(container, opts) {
   root = container;
   goToChat = opts.goToChat;
+  onModeChange = opts.onModeChange || null;
+  if (!mqBound) {
+    mqBound = true;
+    // Re-render the Ang view when crossing the desktop breakpoint (single <-> book spread).
+    window.matchMedia(DESKTOP_MQ).addEventListener("change", () => { if (root && bs.mode === "ang") render(); });
+  }
   render();
 }
 
@@ -50,6 +63,7 @@ function render() {
   else if (bs.mode === "search") renderSearch(body);
 
   body.addEventListener("click", onBodyClick);
+  if (onModeChange) onModeChange(bs.mode);
 }
 
 function onBodyClick(e) {
@@ -69,29 +83,40 @@ function onBodyClick(e) {
 }
 
 // ---- Ang ----
+// On desktop (>=900px) show a two-page "book" spread: Ang n (left) + n+1 (right),
+// and page by 2. On phone, a single Ang paged by 1.
 function renderAng(body) {
+  const book = window.matchMedia(DESKTOP_MQ).matches && bs.ang + 1 <= 1430;
+  const step = book ? 2 : 1;
+  const maxNext = book ? 1429 : 1430;
   const n = bs.ang;
+
   const pager = document.createElement("div");
   pager.className = "pager";
   pager.innerHTML =
     `<button class="navbtn" ${n <= 1 ? "disabled" : ""} data-ang-prev>${icon("chevronLeft")}</button>` +
     `<div class="center"><span>Ang</span><input type="number" min="1" max="1430" value="${n}" inputmode="numeric" /><span class="total">/ 1430</span></div>` +
-    `<button class="navbtn" ${n >= 1430 ? "disabled" : ""} data-ang-next>${icon("chevronRight")}</button>`;
-  pager.querySelector("[data-ang-prev]").onclick = () => goToAng(n - 1);
-  pager.querySelector("[data-ang-next]").onclick = () => goToAng(n + 1);
+    `<button class="navbtn" ${n >= maxNext ? "disabled" : ""} data-ang-next>${icon("chevronRight")}</button>`;
+  pager.querySelector("[data-ang-prev]").onclick = () => goToAng(Math.max(1, n - step));
+  pager.querySelector("[data-ang-next]").onclick = () => goToAng(n + step);
   const input = pager.querySelector("input");
   input.addEventListener("change", () => { const v = parseInt(input.value, 10); if (v >= 1 && v <= 1430) goToAng(v); });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") input.blur(); });
   body.appendChild(pager);
 
   const page = document.createElement("div");
-  page.className = "page";
+  page.className = "page" + (book ? " ang-wide" : "");
+  page.innerHTML = book
+    ? `<div class="ang-spread"><div class="ang-page">${angPageHTML(n)}</div><div class="ang-page">${angPageHTML(n + 1)}</div></div>`
+    : angPageHTML(n);
+  body.appendChild(page);
+}
+
+function angPageHTML(n) {
   const groups = shabadGroupsForAng(n);
-  page.innerHTML =
-    `<div class="ang-head"><span class="g">ਅੰਗ ${gurNum(n)}</span><span class="e">Ang ${n}</span></div>` +
+  return `<div class="ang-head"><span class="g">ਅੰਗ ${gurNum(n)}</span><span class="e">Ang ${n}</span></div>` +
     `<div style="margin-bottom:10px"><button class="btn filled" data-discuss-ang="${n}">${icon("message")}Discuss Ang ${n}</button></div>` +
     groups.map(shabadCardHTML).join("");
-  body.appendChild(page);
 }
 
 // ---- Raag ----
