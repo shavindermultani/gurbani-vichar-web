@@ -2,7 +2,7 @@
 
 A responsive web app for contemplative study of **Sri Guru Granth Sahib Ji** — browse all 1430 Angs, search Gurbani in Gurmukhi and English, and discuss it with an AI scholar powered by Claude. A browser port of the iOS **GurbaniVichar** app, built to run on phone and desktop and installable as a PWA.
 
-**Live:** https://shavindermultani.github.io/gurbani-vichar/
+**Live:** https://shavindermultani.github.io/gurbani-vichar-web/
 
 ## Features
 
