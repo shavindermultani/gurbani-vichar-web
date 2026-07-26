@@ -21,12 +21,20 @@ function buildShell() {
   appbar.className = "appbar";
   view = document.createElement("main");
   view.id = "view";
+
+  const main = document.createElement("div");
+  main.className = "main";
+  main.appendChild(appbar);
+  main.appendChild(view);
+
   tabbar = document.createElement("nav");
   tabbar.className = "tabbar";
-  tabbar.innerHTML = TABS.map((t) => `<button data-tab="${t.key}">${icon(t.icon)}<span>${t.label}</span></button>`).join("");
+  tabbar.innerHTML =
+    `<div class="brand"><span class="ik">ੴ</span><span class="brand-name">Gurbani Vichar</span></div>` +
+    TABS.map((t) => `<button data-tab="${t.key}">${icon(t.icon)}<span>${t.label}</span></button>`).join("");
   tabbar.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) switchTab(b.dataset.tab); });
-  document.body.appendChild(appbar);
-  document.body.appendChild(view);
+
+  document.body.appendChild(main);
   document.body.appendChild(tabbar);
 }
 

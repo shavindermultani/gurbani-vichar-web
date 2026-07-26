@@ -1,7 +1,7 @@
 // Service worker: precache the app shell; runtime cache-first for everything
 // else (including the ~35 MB scripture JSON on first fetch) so the app works
 // fully offline after the first load. Bump CACHE to invalidate on changes.
-const CACHE = "gurbani-vichar-v1";
+const CACHE = "gurbani-vichar-v2";
 const SHELL = [
   "./",
   "./index.html",

@@ -97,27 +97,27 @@ function renderAng(body) {
 // ---- Raag ----
 function renderRaag(body) {
   const page = document.createElement("div");
-  page.className = "page";
-  page.innerHTML = store.sortedRaags.map((r) =>
+  page.className = "page wide";
+  page.innerHTML = `<div class="cardgrid">` + store.sortedRaags.map((r) =>
     `<div class="card tappable" data-goto-ang="${r.startAng}">
       <div class="row-head"><span class="row-g">${esc(r.nameGurmukhi)}</span><span class="row-range">Ang ${r.startAng}-${r.endAng}</span></div>
       <div class="row-e">${esc(r.nameEnglish)}</div>
       <div class="row-foot">${icon("pages")} Go to Ang ${r.startAng} <span class="chev">${icon("chevronRight")}</span></div>
-    </div>`).join("");
+    </div>`).join("") + `</div>`;
   body.appendChild(page);
 }
 
 // ---- Bani ----
 function renderBaniList(body) {
   const page = document.createElement("div");
-  page.className = "page";
-  page.innerHTML = BANIS.map((b) =>
+  page.className = "page wide";
+  page.innerHTML = `<div class="cardgrid">` + BANIS.map((b) =>
     `<div class="card tappable" data-open-bani="${b.id}">
       <div class="row-head"><span class="row-g">${esc(b.nameGurmukhi)}</span><span class="row-range">${b.startAng === b.endAng ? `Ang ${b.startAng}` : `Ang ${b.startAng}-${b.endAng}`}</span></div>
       <div class="row-e">${esc(b.nameEnglish)}</div>
       <div class="row-desc">${esc(b.description)}</div>
       <div class="row-foot">${icon("book")} Read <span class="chev">${icon("chevronRight")}</span></div>
-    </div>`).join("");
+    </div>`).join("") + `</div>`;
   body.appendChild(page);
 }
 
@@ -148,12 +148,12 @@ function renderBaniReader(body) {
 // ---- Author ----
 function renderWriter(body) {
   const page = document.createElement("div");
-  page.className = "page";
-  page.innerHTML = store.sortedWriters.map((w) =>
+  page.className = "page wide";
+  page.innerHTML = `<div class="cardgrid">` + store.sortedWriters.map((w) =>
     `<div class="card">
       <div class="row-head"><span class="row-g">${esc(w.nameGurmukhi)}</span></div>
       <div class="row-e">${esc(w.nameEnglish)}</div>
-    </div>`).join("");
+    </div>`).join("") + `</div>`;
   body.appendChild(page);
 }
 
@@ -172,14 +172,14 @@ function renderSearch(body) {
   input.focus();
 
   const page = document.createElement("div");
-  page.className = "page";
+  page.className = "page wide";
   if (!bs.searched) {
     page.innerHTML = emptyState("search", "Search Gurbani", "Search by English keywords or Gurmukhi text.");
   } else if (!bs.results || !bs.results.length) {
     page.innerHTML = emptyState("search", "No Results", "Try different keywords in English or Gurmukhi.");
   } else {
     page.innerHTML = `<div class="results-count">${bs.results.length} result${bs.results.length === 1 ? "" : "s"}</div>` +
-      bs.results.map(searchResultHTML).join("");
+      `<div class="cardgrid">` + bs.results.map(searchResultHTML).join("") + `</div>`;
   }
   body.appendChild(page);
 }
